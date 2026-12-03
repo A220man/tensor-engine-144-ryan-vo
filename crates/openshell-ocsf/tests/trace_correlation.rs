@@ -284,3 +284,19 @@ fn test_set_last_event_roundtrip_is_thread_local() {
     assert_eq!(take_last_event().unwrap()["classUid"], 4001);
     assert!(take_last_event().is_none(), "take should consume the stored event");
 }
+
+// Note: strip_trace_for_version is in the emit module
+use openshell_ocsf::emit::strip_trace_for_version;
+
+#[test]
+fn test_strip_trace_for_version_no_trace_no_metadata() {
+    // Event with no trace object and no metadata field
+    let event = serde_json::json!(
+        {"classUid": 4001, "activityId": 1}
+    );
+    let stripped = strip_trace_for_version(event, openshell_ocsf::trace::OcsfVersion::V1_3);
+    // Should be unchanged since there's no trace to strip
+    assert!(stripped.get("trace").is_none());
+    // No metadata profile to check - event has no metadata
+    assert!(stripped.get("metadata").is_none());
+}
