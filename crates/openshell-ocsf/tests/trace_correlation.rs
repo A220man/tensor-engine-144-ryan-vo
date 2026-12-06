@@ -300,3 +300,18 @@ fn test_strip_trace_for_version_no_trace_no_metadata() {
     // No metadata profile to check - event has no metadata
     assert!(stripped.get("metadata").is_none());
 }
+
+#[test]
+fn test_strip_trace_for_version_has_trace_no_metadata() {
+    // Event with trace object but no metadata field
+    let event = serde_json::json!({
+        "classUid": 4001,
+        "activityId": 1,
+        "trace": {"uid": "0af7651916cd43dd8448eb211c80319c"}
+    });
+    let stripped = strip_trace_for_version(event, openshell_ocsf::trace::OcsfVersion::V1_3);
+    // Trace should be stripped
+    assert!(stripped.get("trace").is_none(), "trace should be stripped for v1.3");
+    // No metadata field to check - event has no metadata
+    assert!(stripped.get("metadata").is_none(), "event should have no metadata");
+}
