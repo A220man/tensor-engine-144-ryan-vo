@@ -315,3 +315,69 @@ fn test_strip_trace_for_version_has_trace_no_metadata() {
     // No metadata field to check - event has no metadata
     assert!(stripped.get("metadata").is_none(), "event should have no metadata");
 }
+
+/// Test `strip_trace_for_version` with trace object AND metadata with profiles for v1.3.
+/// The trace object should be stripped AND the "trace" profile removed from metadata.profiles.
+#[test]
+fn test_strip_trace_for_version_trace_and_metadata_v1_3() {
+    let event = serde_json::json!({
+        "classUid": 4001,
+        "activityId": 1,
+        "metadata": {"profiles": ["network_proxy", "trace"]},
+        "trace": {"uid": "0af7651916cd43dd8448eb211c80319c"}
+    });
+    let stripped = strip_trace_for_version(event, openshell_ocsf::trace::OcsfVersion::V1_3);
+    // Trace object must be stripped
+    assert!(stripped.get("trace").is_none(), "trace object must be stripped for v1.3");
+    // "trace" profile must be removed from metadata.profiles
+    assert!(
+        !stripped["metadata"]["profiles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "trace"),
+        "'trace' profile must be stripped from metadata.profiles for v1.3"
+    );
+    // Other profiles must be preserved
+    assert!(
+        stripped["metadata"]["profiles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "network_proxy"),
+        "other profiles must be preserved for v1.3"
+    );
+}
+
+/// Test `strip_trace_for_version` with trace object AND metadata with profiles for v1.1.
+/// The trace object should be stripped AND the "trace" profile removed from metadata.profiles.
+#[test]
+fn test_strip_trace_for_version_trace_and_metadata_v1_1() {
+    let event = serde_json::json!({
+        "classUid": 4001,
+        "activityId": 1,
+        "metadata": {"profiles": ["network_proxy", "trace"]},
+        "trace": {"uid": "0af7651916cd43dd8448eb211c80319c"}
+    });
+    let stripped = strip_trace_for_version(event, openshell_ocsf::trace::OcsfVersion::V1_1);
+    // Trace object must be stripped
+    assert!(stripped.get("trace").is_none(), "trace object must be stripped for v1.1");
+    // "trace" profile must be removed from metadata.profiles
+    assert!(
+        !stripped["metadata"]["profiles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "trace"),
+        "'trace' profile must be stripped from metadata.profiles for v1.1"
+    );
+    // Other profiles must be preserved
+    assert!(
+        stripped["metadata"]["profiles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v == "network_proxy"),
+        "other profiles must be preserved for v1.1"
+    );
+}
